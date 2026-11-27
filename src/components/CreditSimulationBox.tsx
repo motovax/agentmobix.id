@@ -36,7 +36,6 @@ export type SimTab = "reguler" | "dpminim" | "syariah";
 
 const SIM_TABS: { id: SimTab; label: string }[] = [
   { id: "reguler", label: "Reguler" },
-  { id: "dpminim", label: "DP Minim" },
   { id: "syariah", label: "Syariah" },
 ];
 
@@ -606,7 +605,6 @@ export function CreditSimulationBox({
               <p className="m-0 mt-1.5 text-[12px] leading-[1.6] text-mid">
                 {unit.pembiayaan.message || "Pembiayaan DSF tidak tersedia untuk unit ini."}
               </p>
-              <button type="button" onClick={() => handleSimTabChange("dpminim")} className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-bold text-surface">Cek DP Minim 60 bulan</button>
               <div className="mt-3 space-y-2 rounded-[12px] bg-white/70 p-3 text-[12px]">
                 {["Harga Kredit", "TDP", "Cicilan"].map((label) => (
                   <div key={label} className="flex items-center justify-between gap-3">
@@ -645,7 +643,7 @@ export function CreditSimulationBox({
                 </div>
               ) : null}
 
-              <div className="mb-3.5 grid grid-cols-3 gap-1 rounded-full border border-line bg-surface-2 p-1">
+              <div className="mb-3.5 grid grid-cols-2 gap-1 rounded-full border border-line bg-surface-2 p-1">
                 {SIM_TABS.map((tab) => (
                   <button
                     key={tab.id}
