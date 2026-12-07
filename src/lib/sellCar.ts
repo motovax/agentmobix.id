@@ -95,6 +95,25 @@ export function accidentForQuote(value: string): string {
   }
 }
 
+export function plateRegionForQuote(value: string): string {
+  switch (value) {
+    case "B - DKI Jakarta":
+    case "F - Bogor":
+      return "jabodetabek";
+    case "A - Banten":
+      return "a";
+    case "T - Karawang / Purwakarta":
+      return "t";
+    case "D - Bandung":
+    case "L - Surabaya":
+    case "AB - Yogyakarta":
+    case "Lainnya":
+      return "luar_jabodetabek";
+    default:
+      return "";
+  }
+}
+
 export type SellCarResult = SellCarFormData & {
   basePrice: number;
   recommendedPrice: number;
@@ -327,6 +346,8 @@ function plateRegionFormValue(region: string): string {
   const normalized = region.trim().toUpperCase();
   const values: Record<string, string> = {
     B: "B - DKI Jakarta",
+    A: "A - Banten",
+    T: "T - Karawang / Purwakarta",
     D: "D - Bandung",
     F: "F - Bogor",
     L: "L - Surabaya",
@@ -403,6 +424,7 @@ export function getSelectedPriceRow(data: SellCarData | null, form: SellCarFormD
 export function buildSellCarQuotePayload(form: SellCarFormData) {
   const stnkExpiry = normalizeStnkExpiryForQuote(form.stnk);
   const accident = accidentForQuote(form.accident);
+  const plateRegion = plateRegionForQuote(form.plate);
   return {
     brand: form.brand,
     model: form.model,
@@ -412,6 +434,7 @@ export function buildSellCarQuotePayload(form: SellCarFormData) {
     color: form.color,
     odometer: Number(form.mileage.replace(/\D/g, "")),
     ownership_type: ownershipTypeForQuote(form.ownershipType),
+    ...(plateRegion ? { plate_region: plateRegion } : {}),
     ...(accident ? { accident } : {}),
     ...(form.generationId ? { generation_id: form.generationId } : {}),
     ...(form.packageIds.length > 0 ? { package_ids: form.packageIds } : {}),
@@ -498,12 +521,14 @@ export function buildLocalSellCarResult(
 
 export async function fetchSellCarQuote(form: SellCarFormData): Promise<SellCarResult> {
   let apiError: Error | null = null;
+  let shouldSkipFallback = false;
   try {
     const response = await mrpFetch("/api/mrp/quote", {
       method: "POST",
       body: JSON.stringify(buildSellCarQuotePayload(form)),
     });
     if (!response.ok) {
+      shouldSkipFallback = response.status === 400 || response.status === 422;
       throw new Error(await readAPIError(response, "Gagal menghitung harga mobil"));
     }
     const payload = await response.json() as MRPQuoteResponse | APIEnvelope<MRPQuoteResponse>;
@@ -531,6 +556,7 @@ export async function fetchSellCarQuote(form: SellCarFormData): Promise<SellCarR
     apiError = cause instanceof Error ? cause : new Error("Gagal menghitung harga mobil");
   }
 
+  if (shouldSkipFallback) throw apiError;
   const localResult = buildLocalSellCarResult(await fetchLocalSellCarData(), form);
   if (localResult) return localResult;
   throw apiError;

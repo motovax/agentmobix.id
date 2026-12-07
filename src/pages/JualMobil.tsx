@@ -39,7 +39,16 @@ const INITIAL_FORM: SellCarFormData = {
   packageIds: [],
 };
 
-const PLATES = ["B - DKI Jakarta", "D - Bandung", "F - Bogor", "L - Surabaya", "AB - Yogyakarta", "Lainnya"];
+const PLATES = [
+  "B - DKI Jakarta",
+  "F - Bogor",
+  "A - Banten",
+  "T - Karawang / Purwakarta",
+  "D - Bandung",
+  "L - Surabaya",
+  "AB - Yogyakarta",
+  "Lainnya",
+];
 const MONTHS = [
   "Januari",
   "Februari",
@@ -1051,7 +1060,7 @@ export function JualMobil() {
               </Field>
 
               <Field label="Plat" required hint="Bisa dicek melalui kode provinsi pada plat kendaraan.">
-                <SelectField value={form.plate} onChange={(value) => update("plate", value)} placeholder="Pilih plat">
+                <SelectField value={form.plate} onChange={(value) => update("plate", value)} placeholder="Pilih plat" required>
                   {PLATES.map((plate) => <option key={plate} value={plate}>{plate}</option>)}
                 </SelectField>
               </Field>

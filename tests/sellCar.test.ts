@@ -9,6 +9,7 @@ import {
   getVariants,
   normalizeStnkExpiryForQuote,
   ownershipTypeForQuote,
+  plateRegionForQuote,
   searchVehicleColors,
   type PriceRow,
   type SellCarAIExtraction,
@@ -115,6 +116,11 @@ describe("applySellCarAIExtraction", () => {
     expect(got.mileage).toBe("48123");
   });
 
+  test("maps A and T plate regions to dedicated form labels", () => {
+    expect(applySellCarAIExtraction(emptyForm, extraction({ plate_region: "A" }), rows).plate).toBe("A - Banten");
+    expect(applySellCarAIExtraction(emptyForm, extraction({ plate_region: "T" }), rows).plate).toBe("T - Karawang / Purwakarta");
+  });
+
   test("maps unsupported plate regions to Lainnya", () => {
     const got = applySellCarAIExtraction(emptyForm, extraction({ plate_region: "N" }), rows);
     expect(got.plate).toBe("Lainnya");
@@ -207,6 +213,16 @@ describe("ownershipTypeForQuote", () => {
     expect(lightAccident?.recommendedPrice).toBe(95_000_000);
   });
 
+  test("maps plate labels to API plate_region values", () => {
+    expect(plateRegionForQuote("B - DKI Jakarta")).toBe("jabodetabek");
+    expect(plateRegionForQuote("F - Bogor")).toBe("jabodetabek");
+    expect(plateRegionForQuote("A - Banten")).toBe("a");
+    expect(plateRegionForQuote("T - Karawang / Purwakarta")).toBe("t");
+    expect(plateRegionForQuote("D - Bandung")).toBe("luar_jabodetabek");
+    expect(plateRegionForQuote("Lainnya")).toBe("luar_jabodetabek");
+    expect(plateRegionForQuote("")).toBe("");
+  });
+
   test("applies company and rental deductions in the local result", () => {
     const company = buildLocalSellCarResult(localData, {
       ...emptyForm,
@@ -289,6 +305,7 @@ describe("MRP dynamic selectors", () => {
       mileage: "50.000",
       ownershipType: "Perorangan",
       accident: "Ex Accident Ringan",
+      plate: "T - Karawang / Purwakarta",
       generationId: "generation_1",
       packageIds: ["package_1", "package_2"],
       stnk: "08/2027",
@@ -301,6 +318,7 @@ describe("MRP dynamic selectors", () => {
       color: "Hitam",
       odometer: 50000,
       ownership_type: "perorangan",
+      plate_region: "t",
       accident: "ringan",
       generation_id: "generation_1",
       package_ids: ["package_1", "package_2"],
