@@ -32,7 +32,6 @@ const INITIAL_FORM: SellCarFormData = {
   color: "",
   mileage: "",
   ownershipType: "",
-  accident: "",
   plate: "",
   stnk: "",
   generationId: "",
@@ -1044,18 +1043,6 @@ export function JualMobil() {
                   <option value="Perorangan">Perorangan</option>
                   <option value="Perusahaan">Perusahaan</option>
                   <option value="Perusahaan (Rental)">Perusahaan (Rental)</option>
-                </SelectField>
-              </Field>
-
-              <Field label="Kondisi Tabrakan" required hint="Pilih riwayat kondisi tabrakan kendaraan.">
-                <SelectField
-                  value={form.accident}
-                  onChange={(value) => update("accident", value)}
-                  placeholder="Pilih kondisi tabrakan"
-                  required
-                >
-                  <option value="No Accident">No Accident</option>
-                  <option value="Ex Accident Ringan">Ex Accident Ringan</option>
                 </SelectField>
               </Field>
 

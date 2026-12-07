@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import {
-  accidentForQuote,
   applySellCarAIExtraction,
   buildSellCarQuotePayload,
   buildLocalSellCarResult,
@@ -26,7 +25,6 @@ const emptyForm: SellCarFormData = {
   color: "",
   mileage: "",
   ownershipType: "",
-  accident: "",
   plate: "",
   stnk: "",
   generationId: "",
@@ -99,7 +97,6 @@ describe("applySellCarAIExtraction", () => {
       color: "Hitam",
       mileage: "48123",
       ownershipType: "",
-      accident: "",
       plate: "B - DKI Jakarta",
       stnk: "2027-08",
       generationId: "",
@@ -185,32 +182,6 @@ describe("ownershipTypeForQuote", () => {
     expect(ownershipTypeForQuote("Perorangan")).toBe("perorangan");
     expect(ownershipTypeForQuote("Perusahaan")).toBe("perusahaan");
     expect(ownershipTypeForQuote("Perusahaan (Rental)")).toBe("perusahaan_rental");
-  });
-
-  test("maps accident labels to API values and applies local deduction", () => {
-    expect(accidentForQuote("No Accident")).toBe("tidak");
-    expect(accidentForQuote("Ex Accident Ringan")).toBe("ringan");
-    expect(accidentForQuote("")).toBe("");
-
-    const noAccident = buildLocalSellCarResult(localData, {
-      ...emptyForm,
-      brand: "TOYOTA",
-      model: "AVANZA",
-      variant: "1.3 E MT",
-      year: "2022",
-      accident: "No Accident",
-    }, 2026);
-    const lightAccident = buildLocalSellCarResult(localData, {
-      ...emptyForm,
-      brand: "TOYOTA",
-      model: "AVANZA",
-      variant: "1.3 E MT",
-      year: "2022",
-      accident: "Ex Accident Ringan",
-    }, 2026);
-
-    expect(noAccident?.recommendedPrice).toBe(100_000_000);
-    expect(lightAccident?.recommendedPrice).toBe(95_000_000);
   });
 
   test("maps plate labels to API plate_region values", () => {
@@ -304,7 +275,6 @@ describe("MRP dynamic selectors", () => {
       color: "Hitam",
       mileage: "50.000",
       ownershipType: "Perorangan",
-      accident: "Ex Accident Ringan",
       plate: "T - Karawang / Purwakarta",
       generationId: "generation_1",
       packageIds: ["package_1", "package_2"],
@@ -319,7 +289,6 @@ describe("MRP dynamic selectors", () => {
       odometer: 50000,
       ownership_type: "perorangan",
       plate_region: "t",
-      accident: "ringan",
       generation_id: "generation_1",
       package_ids: ["package_1", "package_2"],
       stnk_expiry: "2027-08",

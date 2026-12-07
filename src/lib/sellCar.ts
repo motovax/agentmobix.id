@@ -28,7 +28,6 @@ export type SellCarFormData = {
   color: string;
   mileage: string;
   ownershipType: string;
-  accident: string;
   plate: string;
   stnk: string;
   generationId: string;
@@ -83,14 +82,6 @@ export function ownershipTypeForQuote(value: string): string {
     case "Perorangan": return "perorangan";
     case "Perusahaan": return "perusahaan";
     case "Perusahaan (Rental)": return "perusahaan_rental";
-    default: return "";
-  }
-}
-
-export function accidentForQuote(value: string): string {
-  switch (value) {
-    case "No Accident": return "tidak";
-    case "Ex Accident Ringan": return "ringan";
     default: return "";
   }
 }
@@ -423,7 +414,6 @@ export function getSelectedPriceRow(data: SellCarData | null, form: SellCarFormD
 
 export function buildSellCarQuotePayload(form: SellCarFormData) {
   const stnkExpiry = normalizeStnkExpiryForQuote(form.stnk);
-  const accident = accidentForQuote(form.accident);
   const plateRegion = plateRegionForQuote(form.plate);
   return {
     brand: form.brand,
@@ -435,7 +425,6 @@ export function buildSellCarQuotePayload(form: SellCarFormData) {
     odometer: Number(form.mileage.replace(/\D/g, "")),
     ownership_type: ownershipTypeForQuote(form.ownershipType),
     ...(plateRegion ? { plate_region: plateRegion } : {}),
-    ...(accident ? { accident } : {}),
     ...(form.generationId ? { generation_id: form.generationId } : {}),
     ...(form.packageIds.length > 0 ? { package_ids: form.packageIds } : {}),
     ...(stnkExpiry ? { stnk_expiry: stnkExpiry } : {}),
@@ -480,10 +469,6 @@ export function buildLocalSellCarResult(
     adjustments.push({ label: "Penyesuaian kendaraan operasional perusahaan", amount: -5_000_000 });
   } else if (form.ownershipType === "Perusahaan (Rental)") {
     adjustments.push({ label: "Penyesuaian kendaraan rental perusahaan", amount: -10_000_000 });
-  }
-
-  if (form.accident === "Ex Accident Ringan") {
-    adjustments.push({ label: "Penyesuaian eks kecelakaan ringan", amount: -5_000_000 });
   }
 
   if (form.transmission.toLowerCase().includes("manual")) {
@@ -574,7 +559,6 @@ export function getWhatsAppUrl(result: SellCarResult): string {
     `Warna: ${result.color}`,
     `Jarak tempuh: ${result.mileage || "-"} km`,
     `Atas nama: ${result.ownershipType || "-"}`,
-    `Kondisi tabrakan: ${result.accident || "-"}`,
     `Plat: ${result.plate}`,
     `Masa berlaku STNK: ${result.stnk || "-"}`,
     `Rekomendasi harga: Rp ${new Intl.NumberFormat("id-ID").format(result.recommendedPrice)}`,
