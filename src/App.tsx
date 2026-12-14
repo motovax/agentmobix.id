@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Route, Switch, useLocation, useParams, useSearch } from "wouter";
+import { Redirect, Route, Switch, useLocation, useParams, useSearch } from "wouter";
 import { Beranda } from "./pages/Beranda";
 import { Katalog } from "./pages/Katalog";
 import { UnitDetail } from "./pages/UnitDetail";
@@ -14,6 +14,7 @@ import { JualMobilHasil } from "./pages/JualMobilHasil";
 import { Login } from "./pages/Login";
 import { ShareSheet } from "./pages/ShareSheet";
 import { useAuth } from "./lib/auth";
+import { HOT_DEALS_ENABLED } from "./lib/features";
 import { InstallAppPrompt } from "./components/InstallAppPrompt";
 
 function ScrollToTopOnRouteChange() {
@@ -40,10 +41,16 @@ function FullUnitDetail() {
   return <UnitDetail unitSlug={slug} />;
 }
 
+function RedirectToBeranda() {
+  return <Redirect to="/" replace />;
+}
+
 export default function App({
   requiresAgentLogin,
+  hotDealsEnabled = HOT_DEALS_ENABLED,
 }: {
   requiresAgentLogin: boolean;
+  hotDealsEnabled?: boolean;
 }) {
   const { user, isLoading } = useAuth();
 
@@ -69,9 +76,18 @@ export default function App({
         <Route path="/share" component={ShareUnitDetail} />
         <Route path="/daftar" component={DaftarAgen} />
         <Route path="/ai" component={AiMobix} />
-        <Route path="/hot-deals" component={HotDeals} />
-        <Route path="/promo" component={PromoList} />
-        <Route path="/promo/:slug" component={PromoDetail} />
+        <Route
+          path="/hot-deals"
+          component={hotDealsEnabled ? HotDeals : RedirectToBeranda}
+        />
+        <Route
+          path="/promo"
+          component={hotDealsEnabled ? PromoList : RedirectToBeranda}
+        />
+        <Route
+          path="/promo/:slug"
+          component={hotDealsEnabled ? PromoDetail : RedirectToBeranda}
+        />
         <Route path="/lokasi" component={Lokasi} />
         <Route path="/jual-mobil/hasil" component={JualMobilHasil} />
         <Route path="/jual-mobil" component={JualMobil} />
