@@ -56,6 +56,7 @@ import {
 } from "../lib/catalogSearch";
 import { buildJasmineWhatsAppHref } from "../lib/jasmine";
 import { ShareSheet } from "./ShareSheet";
+import { SyariahSimulation } from "../components/SyariahSimulation";
 
 const UNMASKED_BPKB_WORDS = new Set(["ada", "tidak", "belum", "iya", "ya"]);
 const MIN_DP_PERCENT = 15;
@@ -1179,7 +1180,7 @@ export function UnitDetail({ unitSlug }: { unitSlug?: string } = {}) {
               <span className="flex items-center gap-2 text-[15px] font-extrabold text-ink">
                 Simulasi kredit
                 <span className="rounded-[7px] bg-teal-tint px-2 py-[3px] text-[11px] font-bold text-teal-deep">
-                  {canShareSimulation ? "Bisa di-share" : simTab === "dpminim" ? "Penawaran leasing" : "Menunggu DSF"}
+                  {simTab === "syariah" ? "SMS Finance" : canShareSimulation ? "Bisa di-share" : simTab === "dpminim" ? "Penawaran leasing" : "Menunggu DSF"}
                 </span>
               </span>
               <span className="mt-1 block truncate text-[12px] font-semibold text-muted">
@@ -1234,7 +1235,7 @@ export function UnitDetail({ unitSlug }: { unitSlug?: string } = {}) {
                 Simulasi Hitung Kredit
               </div>
               <span className="rounded-[7px] bg-teal-tint px-2 py-[3px] text-[11px] font-bold text-teal-deep">
-                {canShareSimulation ? "Bisa di-share" : simTab === "dpminim" ? "Penawaran leasing" : "Menunggu DSF"}
+                {simTab === "syariah" ? "SMS Finance" : canShareSimulation ? "Bisa di-share" : simTab === "dpminim" ? "Penawaran leasing" : "Menunggu DSF"}
               </span>
             </div>
 
@@ -1439,17 +1440,7 @@ export function UnitDetail({ unitSlug }: { unitSlug?: string } = {}) {
               </>
             )}
 
-            {simTab === "syariah" && (
-              <div className="rounded-[14px] border border-line bg-surface-2 p-5 text-center">
-                <div className="text-[22px]">🌙</div>
-                <div className="mt-1 text-[14px] font-extrabold text-ink">
-                  Coming Soon
-                </div>
-                <div className="mt-1 text-[12px] leading-[1.5] text-muted">
-                  Simulasi pembiayaan syariah segera hadir di Mobix.
-                </div>
-              </div>
-            )}
+            {simTab === "syariah" && unit && <SyariahSimulation unit={unit} price={price} />}
 
             {simTab !== "syariah" && (
             <div

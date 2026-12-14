@@ -1,4 +1,5 @@
 import { DpMinimOffers } from "./DpMinimOffers";
+import { SyariahSimulation } from "./SyariahSimulation";
 import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
@@ -578,7 +579,7 @@ export function CreditSimulationBox({
           <span className="flex items-center gap-2 text-[15px] font-extrabold text-ink">
             Simulasi kredit
             <span className="rounded-[7px] bg-teal-tint px-2 py-[3px] text-[11px] font-bold text-teal-deep">
-              {canShareSimulation ? "Bisa di-share" : simTab === "dpminim" ? "Penawaran leasing" : "Menunggu DSF"}
+              {simTab === "syariah" ? "SMS Finance" : canShareSimulation ? "Bisa di-share" : simTab === "dpminim" ? "Penawaran leasing" : "Menunggu DSF"}
             </span>
           </span>
           <span className="mt-1 block truncate text-[12px] font-semibold text-muted">
@@ -633,11 +634,11 @@ export function CreditSimulationBox({
                   Simulasi Hitung Kredit
                 </div>
                 <span className="rounded-[7px] bg-teal-tint px-2 py-[3px] text-[11px] font-bold text-teal-deep">
-                  {canShareSimulation ? "Bisa di-share" : simTab === "dpminim" ? "Penawaran leasing" : "Menunggu DSF"}
+                  {simTab === "syariah" ? "SMS Finance" : canShareSimulation ? "Bisa di-share" : simTab === "dpminim" ? "Penawaran leasing" : "Menunggu DSF"}
                 </span>
               </div>
 
-              {!smartCreditPriceLoading && !smartCreditPriceError && creditPriceForDisplay ? (
+              {simTab !== "syariah" && !smartCreditPriceLoading && !smartCreditPriceError && creditPriceForDisplay ? (
                 <div className="mb-3 rounded-xl bg-teal-tint px-3 py-2.5 text-[12px] font-bold text-teal-deep">
                   Harga Kredit : {formatRupiah(creditPriceForDisplay)}
                 </div>
@@ -844,15 +845,7 @@ export function CreditSimulationBox({
                 </>
               )}
 
-              {simTab === "syariah" && (
-                <div className="rounded-[14px] border border-line bg-surface-2 p-5 text-center">
-                  <div className="text-[22px]">🌙</div>
-                  <div className="mt-1 text-[14px] font-extrabold text-ink">Coming Soon</div>
-                  <div className="mt-1 text-[12px] leading-[1.5] text-muted">
-                    Simulasi pembiayaan syariah segera hadir di Mobix.
-                  </div>
-                </div>
-              )}
+              {simTab === "syariah" && <SyariahSimulation unit={unit} price={price} />}
 
               {simTab !== "syariah" && (
                 <div
