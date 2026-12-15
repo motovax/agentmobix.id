@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fetchSyariahSimulation, formatSyariahShareText, type SyariahSimulation } from "../src/lib/smsf";
+import { fetchSyariahSimulation, formatSyariahShareText, syariahTdpFormula, type SyariahSimulation } from "../src/lib/smsf";
 
 const sim: SyariahSimulation = {
   unit: { id: "unit-1", plate_no: "B2063UYI" },
@@ -9,7 +9,7 @@ const sim: SyariahSimulation = {
   disburse_amount: 208_250_000,
   dp_min_percent: 15,
   dp_max_percent: 90,
-  source: "SMS Finance (staging)",
+  source: "SMS Finance",
   calculated_at: "2026-12-14T09:00:00Z",
   tenors: [
     { tenor: 12, status: "error", error_code: "PH_REACH_MAXIMUM", error_message: "x", suggestion: { dp_amount: 44_000_000, dp_percent: 18, installment: 21_300_000, tdp: 73_252_200 } },
@@ -60,5 +60,12 @@ describe("simulasi syariah SMS Finance", () => {
     expect(text).toContain("Tenor 12 bulan: perlu DP minimal Rp 44.000.000");
     expect(text).toContain("Tenor 48 bulan: belum tersedia untuk unit ini");
     expect(text).not.toContain("staging");
+  });
+
+  test("rumus total bayar awal mengikuti skema angsuran SMS Finance", () => {
+    expect(formatSyariahShareText(sim, "X", "B1")).toContain("provisi + angsuran pertama");
+    const arrear = { ...sim, installment_type: "arrear" };
+    expect(syariahTdpFormula(arrear)).toBe("DP + admin + asuransi + provisi");
+    expect(formatSyariahShareText(arrear, "X", "B1")).not.toContain("angsuran pertama");
   });
 });

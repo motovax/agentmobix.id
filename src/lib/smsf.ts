@@ -31,6 +31,10 @@ export interface SyariahSimulation {
   disburse_amount: number;
   dp_min_percent: number;
   dp_max_percent: number;
+  /** "tlo" | "allrisk" */
+  insurance_type?: string;
+  /** "advance" (ADDM, TDP includes the first installment) | "arrear" (ADDB) */
+  installment_type?: string;
   tenors: SyariahTenor[];
   source: string;
   calculated_at: string;
@@ -83,6 +87,13 @@ export async function fetchSyariahSimulation(
   }
 }
 
+/** TDP breakdown per SMSF installment scheme. */
+export function syariahTdpFormula(sim: Pick<SyariahSimulation, "installment_type">): string {
+  return sim.installment_type === "arrear"
+    ? "DP + admin + asuransi + provisi"
+    : "DP + admin + asuransi + provisi + angsuran pertama";
+}
+
 /** Shareable text; rejected tenors never carry installment numbers for the requested DP. */
 export function formatSyariahShareText(sim: SyariahSimulation, unitName: string, plate: string): string {
   const pct = `${(Math.round(sim.dp_percent * 100) / 100).toLocaleString("id-ID")}%`;
@@ -104,6 +115,6 @@ export function formatSyariahShareText(sim: SyariahSimulation, unitName: string,
       lines.push(`Tenor ${t.tenor} bulan: belum tersedia untuk unit ini`);
     }
   }
-  lines.push("", "_Total bayar awal = DP + admin + asuransi + provisi + angsuran pertama. Simulasi belum termasuk persetujuan pembiayaan._");
+  lines.push("", `_Total bayar awal = ${syariahTdpFormula(sim)}. Simulasi belum termasuk persetujuan pembiayaan._`);
   return lines.join("\n");
 }

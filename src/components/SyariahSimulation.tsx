@@ -4,12 +4,7 @@ import { titleCase } from "../lib/mobix";
 import { formatRupiah } from "../lib/format";
 import { buildJasmineWhatsAppHref } from "../lib/jasmine";
 import { copyTextToClipboard } from "../lib/shareActions";
-import {
-  fetchSyariahSimulation,
-  formatSyariahShareText,
-  type SyariahResponse,
-  type SyariahSuggestion,
-} from "../lib/smsf";
+import { fetchSyariahSimulation, formatSyariahShareText, type SyariahResponse, type SyariahSuggestion, syariahTdpFormula } from "../lib/smsf";
 
 const DEFAULT_DP_PERCENT = 15;
 const MIN_DP_PERCENT = 15;
@@ -235,7 +230,7 @@ export function SyariahSimulation({ unit, price }: { unit: ProductDetail; price:
         )}
       </div>
       <p className="m-0 text-[11px] text-muted">
-        Total bayar pertama = DP + admin + asuransi + provisi + angsuran pertama. Simulasi SMS Finance, belum termasuk persetujuan pembiayaan.
+        Total bayar pertama = {syariahTdpFormula(sim ?? {})}. Simulasi SMS Finance, belum termasuk persetujuan pembiayaan.
       </p>
     </div>
   );
