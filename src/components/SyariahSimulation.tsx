@@ -4,11 +4,9 @@ import { titleCase } from "../lib/mobix";
 import { formatRupiah } from "../lib/format";
 import { buildJasmineWhatsAppHref } from "../lib/jasmine";
 import { copyTextToClipboard } from "../lib/shareActions";
-import { fetchSyariahSimulation, formatSyariahShareText, type SyariahResponse, type SyariahSuggestion, syariahTdpFormula } from "../lib/smsf";
+import { MAX_DP_PERCENT, MIN_DP_PERCENT, validSyariahDp, fetchSyariahSimulation, formatSyariahShareText, type SyariahResponse, type SyariahSuggestion, syariahTdpFormula } from "../lib/smsf";
 
-const DEFAULT_DP_PERCENT = 15;
-const MIN_DP_PERCENT = 15;
-const MAX_DP_PERCENT = 90;
+const DEFAULT_DP_PERCENT = MIN_DP_PERCENT;
 
 function percentLabel(value: number) {
   return `${(Math.round(value * 100) / 100).toLocaleString("id-ID")}%`;
@@ -54,10 +52,19 @@ export function SyariahSimulation({ unit, price }: { unit: ProductDetail; price:
   const sim = response?.ok ? response.data : null;
   // SMS Finance always uses the unit's inventory cash price (not a builder price).
   const basePrice = sim?.otr ?? price;
-  const dpPercent = Math.min(MAX_DP_PERCENT, Math.max(MIN_DP_PERCENT, Number(dpPercentInput) || DEFAULT_DP_PERCENT));
+  const dpPercent = Number(dpPercentInput);
+  const dpValid = /^\d+(?:\.\d+)?$/.test(dpPercentInput) && validSyariahDp(dpPercent);
   const dpPreview = dpAmountOverride ?? Math.round((basePrice * dpPercent) / 100);
 
+  function editDP(input: string) {
+    abortRef.current?.abort();
+    setResponse(null);
+    setDpPercentInput(input.replace(",", "."));
+    setDpAmountOverride(null);
+  }
+
   function handleHitung() {
+    if (!dpValid) return;
     setDpPercentInput(String(dpPercent));
     void run(dpPercent, dpAmountOverride);
   }
@@ -89,7 +96,7 @@ export function SyariahSimulation({ unit, price }: { unit: ProductDetail; price:
         <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-mid">
           <span>Uang muka (DP)</span>
           <span className="text-ink">
-            {formatRupiah(dpPreview)}
+            {dpValid ? formatRupiah(dpPreview) : "—"}
             {dpAmountOverride !== null && <span className="ml-1 text-[10px] text-teal-deep">(saran DP)</span>}
           </span>
         </div>
@@ -97,25 +104,21 @@ export function SyariahSimulation({ unit, price }: { unit: ProductDetail; price:
           <input
             inputMode="decimal"
             value={dpPercentInput}
-            onChange={(e) => {
-              setDpPercentInput(e.target.value.replace(/[^\d.]/g, ""));
-              setDpAmountOverride(null);
-            }}
+            onChange={(e) => editDP(e.target.value)}
+            aria-invalid={!dpValid}
             aria-label="Persentase DP syariah"
             className="w-full bg-transparent text-[14px] font-bold text-ink outline-none"
           />
           <span className="text-[13px] font-bold text-muted">%</span>
         </div>
+        {!dpValid && <p role="alert" className="mb-2 text-xs text-red-700">Masukkan DP 15%–70%.</p>}
         <input
           type="range"
           min={MIN_DP_PERCENT}
           max={MAX_DP_PERCENT}
           step={1}
-          value={dpPercent}
-          onChange={(e) => {
-            setDpPercentInput(e.target.value);
-            setDpAmountOverride(null);
-          }}
+          value={dpValid ? dpPercent : MIN_DP_PERCENT}
+          onChange={(e) => editDP(e.target.value)}
           aria-label="Geser persentase DP syariah"
           className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#E0E7E9] accent-ink"
         />
@@ -128,7 +131,7 @@ export function SyariahSimulation({ unit, price }: { unit: ProductDetail; price:
       <button
         type="button"
         onClick={handleHitung}
-        disabled={!price || loading}
+        disabled={!dpValid || !price || loading}
         className="w-full rounded-[12px] bg-ink px-4 py-3 text-[13px] font-extrabold text-surface disabled:bg-ink/35"
       >
         {loading ? "Menghitung ke SMS Finance..." : "Hitung"}
@@ -145,7 +148,9 @@ export function SyariahSimulation({ unit, price }: { unit: ProductDetail; price:
         </div>
 
         {!response && (
-          <div className="mt-2.5 border-t border-line pt-2.5 text-[13px] font-semibold text-mid">Menghitung simulasi...</div>
+          <div className="mt-2.5 border-t border-line pt-2.5 text-[13px] font-semibold text-mid">
+            {loading ? "Menghitung simulasi..." : dpValid ? "Tekan Hitung untuk melihat hasil." : "Periksa DP sebelum menghitung."}
+          </div>
         )}
 
         {response && !response.ok && (

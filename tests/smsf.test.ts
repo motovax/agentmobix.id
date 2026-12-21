@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fetchSyariahSimulation, formatSyariahShareText, syariahTdpFormula, type SyariahSimulation } from "../src/lib/smsf";
+import { validSyariahDp, fetchSyariahSimulation, formatSyariahShareText, syariahTdpFormula, type SyariahSimulation } from "../src/lib/smsf";
 
 const sim: SyariahSimulation = {
   unit: { id: "unit-1", plate_no: "B2063UYI" },
@@ -8,7 +8,7 @@ const sim: SyariahSimulation = {
   dp_amount: 36_750_000,
   disburse_amount: 208_250_000,
   dp_min_percent: 15,
-  dp_max_percent: 90,
+  dp_max_percent: 70,
   source: "SMS Finance",
   calculated_at: "2026-12-14T09:00:00Z",
   tenors: [
@@ -68,4 +68,13 @@ describe("simulasi syariah SMS Finance", () => {
     expect(syariahTdpFormula(arrear)).toBe("DP + admin + asuransi + provisi");
     expect(formatSyariahShareText(arrear, "X", "B1")).not.toContain("angsuran pertama");
   });
+});
+
+test("DP syariah menerima kedua batas dan menolak nilai di luarnya", async () => {
+  for (const pct of [15, 15.5, 70]) expect(validSyariahDp(pct)).toBe(true);
+  for (const dpPercent of [0, 14.99, 70.01, 90]) {
+    expect(await fetchSyariahSimulation({ unitId: "unit-1", dpPercent })).toMatchObject({
+      ok: false, errorCode: "INVALID_INPUT",
+    });
+  }
 });

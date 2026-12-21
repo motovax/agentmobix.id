@@ -45,6 +45,13 @@ export type SyariahResponse =
   | { ok: true; data: SyariahSimulation }
   | { ok: false; errorCode: string; message: string };
 
+export const MIN_DP_PERCENT = 15;
+export const MAX_DP_PERCENT = 70;
+
+export function validSyariahDp(percent: number) {
+  return percent >= MIN_DP_PERCENT && percent <= MAX_DP_PERCENT;
+}
+
 export interface SyariahParams {
   unitId: string;
   dpPercent?: number;
@@ -56,6 +63,9 @@ export async function fetchSyariahSimulation(
   params: SyariahParams,
   signal?: AbortSignal,
 ): Promise<SyariahResponse> {
+  if (params.dpPercent !== undefined && !validSyariahDp(params.dpPercent)) {
+    return { ok: false, errorCode: "INVALID_INPUT", message: "DP harus 15%–70% dari harga cash." };
+  }
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (API_KEY) headers.Authorization = `Bearer ${API_KEY}`;
   const body: Record<string, unknown> = { unit_id: params.unitId };
