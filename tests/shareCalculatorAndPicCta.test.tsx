@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CreditSimulationBox, SIM_TABS } from "../src/components/CreditSimulationBox";
 import { FloatingPicAgentCta } from "../src/components/FloatingPicAgentCta";
@@ -74,6 +76,21 @@ describe("CreditSimulationBox 3 tab & defaultOpen", () => {
 
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain("Cek DP Minim 60 bulan");
+  });
+});
+
+describe("ShareSheet tanpa DpMinimSummaryCard duplikat", () => {
+  test("tidak lagi mengimpor atau merender DpMinimSummaryCard standalone dan tetap membuka kalkulator 3 tab", () => {
+    const shareSheetSource = readFileSync(
+      resolve(import.meta.dir, "../src/pages/ShareSheet.tsx"),
+      "utf8",
+    );
+
+    expect(shareSheetSource).not.toContain("DpMinimSummaryCard");
+    expect(shareSheetSource).not.toContain("defaultDpMinimLoading");
+    expect(shareSheetSource).toContain("fetchDpMinimPackage");
+    expect(shareSheetSource).toContain("CreditSimulationBox");
+    expect(shareSheetSource).toContain("defaultOpen");
   });
 });
 
