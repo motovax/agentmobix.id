@@ -20,9 +20,9 @@ export function FloatingPicAgentCta({ unit }: { unit?: PicAgentUnit | null }) {
         <WhatsAppSolid size={28} />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -right-1.5 -top-2 rounded-full border-2 border-white bg-ink px-1.5 py-0.5 text-[9px] font-extrabold uppercase leading-none tracking-wide text-white"
+          className="pointer-events-none absolute -top-2.5 right-0 whitespace-nowrap rounded-full border-2 border-white bg-ink px-2 py-0.5 text-[9px] font-extrabold leading-none tracking-wide text-white shadow-sm"
         >
-          PIC
+          Tanya PIC
         </span>
         <span
           id="pic-agent-tooltip"

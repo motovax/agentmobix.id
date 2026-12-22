@@ -1985,12 +1985,13 @@ export const ShareSheet = forwardRef<ShareSheetHandle, ShareSheetProps>(function
           )}
         </div>
 
-        {/* simulasi kredit — collapsible seperti detail unit */}
+        {/* simulasi kredit — langsung terbuka dengan 3 tab (Syariah, Reguler, DP Minim) */}
         {unit && (
           <div className="mb-[18px]">
             <CreditSimulationBox
               unit={unit}
               price={sharePrice || unit.harga}
+              defaultOpen
               initialTenor={positiveParamNumber(searchParams, "tenor") ?? 60}
               initialDpPercent={positiveParamNumber(searchParams, "dp_pct") ?? undefined}
               onSimulationChange={handleSimulationChange}
