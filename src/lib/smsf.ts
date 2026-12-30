@@ -11,6 +11,8 @@ export interface SyariahSuggestion {
 }
 
 export interface SyariahTenor {
+  dp_amount?: number;
+  dp_percent?: number;
   tenor: number;
   status: "ok" | "error";
   installment?: number;
@@ -24,6 +26,7 @@ export interface SyariahTenor {
 }
 
 export interface SyariahSimulation {
+  target_tdp?: number;
   unit: { id?: string; plate_no?: string; label?: string; year?: number };
   otr: number;
   dp_percent: number;
@@ -54,6 +57,8 @@ export function validSyariahDp(percent: number) {
 
 export interface SyariahParams {
   unitId: string;
+  targetTdp?: number;
+  installmentType?: "advance" | "arrear";
   dpPercent?: number;
   dpAmount?: number;
 }
@@ -63,13 +68,18 @@ export async function fetchSyariahSimulation(
   params: SyariahParams,
   signal?: AbortSignal,
 ): Promise<SyariahResponse> {
+  if (params.targetTdp !== undefined && (!Number.isSafeInteger(params.targetTdp) || params.targetTdp <= 0 || params.dpAmount !== undefined || params.dpPercent !== undefined)) {
+    return { ok: false, errorCode: "INVALID_INPUT", message: "Isi target TDP dalam Rupiah tanpa DP." };
+  }
   if (params.dpPercent !== undefined && !validSyariahDp(params.dpPercent)) {
     return { ok: false, errorCode: "INVALID_INPUT", message: "DP harus 15%–70% dari harga cash." };
   }
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (API_KEY) headers.Authorization = `Bearer ${API_KEY}`;
   const body: Record<string, unknown> = { unit_id: params.unitId };
-  if (params.dpAmount && params.dpAmount > 0) body.dp_amount = Math.round(params.dpAmount);
+  if (params.installmentType) body.installment_type = params.installmentType;
+  if (params.targetTdp) body.target_tdp = params.targetTdp;
+  else if (params.dpAmount && params.dpAmount > 0) body.dp_amount = Math.round(params.dpAmount);
   else if (params.dpPercent && params.dpPercent > 0) body.dp_percent = params.dpPercent;
   try {
     const response = await fetch(`${API_BASE}/kalkulator/syariah`, {
@@ -111,12 +121,12 @@ export function formatSyariahShareText(sim: SyariahSimulation, unitName: string,
     "*Simulasi Kredit Syariah SMS Finance*",
     plate ? `${unitName} (${plate})` : unitName,
     `Harga: ${formatRupiah(sim.otr)}`,
-    `DP ${pct}: ${formatRupiah(sim.dp_amount)}`,
+    sim.target_tdp ? `Target TDP: ${formatRupiah(sim.target_tdp)}` : `DP ${pct}: ${formatRupiah(sim.dp_amount)}`,
     "",
   ];
   for (const t of sim.tenors) {
     if (t.status === "ok" && t.installment && t.tdp) {
-      lines.push(`Tenor ${t.tenor} bulan: cicilan ${formatRupiah(t.installment)}/bulan, total bayar awal ${formatRupiah(t.tdp)}`);
+      lines.push(`Tenor ${t.tenor} bulan: ${sim.target_tdp && t.dp_amount ? `DP ${formatRupiah(t.dp_amount)}, ` : ""}cicilan ${formatRupiah(t.installment)}/bulan, total bayar awal ${formatRupiah(t.tdp)}`);
     } else if (t.suggestion) {
       lines.push(
         `Tenor ${t.tenor} bulan: perlu DP minimal ${formatRupiah(t.suggestion.dp_amount)} → cicilan ${formatRupiah(t.suggestion.installment)}/bulan, total bayar awal ${formatRupiah(t.suggestion.tdp)}`,

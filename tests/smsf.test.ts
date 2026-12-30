@@ -36,6 +36,9 @@ describe("simulasi syariah SMS Finance", () => {
 
       await fetchSyariahSimulation({ unitId: "unit-1", dpPercent: 18, dpAmount: 44_000_000 });
       expect(payload).toEqual({ unit_id: "unit-1", dp_amount: 44_000_000 });
+      await fetchSyariahSimulation({ unitId: "unit-1", targetTdp: 50_000_000 });
+      expect(payload).toEqual({ unit_id: "unit-1", target_tdp: 50_000_000 });
+      expect((await fetchSyariahSimulation({ unitId: "unit-1", targetTdp: 1, dpPercent: 15 })).ok).toBe(false);
     } finally {
       globalThis.fetch = originalFetch;
     }
