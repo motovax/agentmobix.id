@@ -1,3 +1,4 @@
+import { UnitESP } from "../components/UnitESP";
 import { blurPlateBlob } from "../lib/plateBlur";
 import { VehiclePhoto } from "../components/VehiclePhoto";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -1800,8 +1801,9 @@ export const ShareSheet = forwardRef<ShareSheetHandle, ShareSheetProps>(function
               </div>
             ) : (
               <>
-                <div className="mb-2 pr-9 empty:hidden">
+                <div className="mb-2 flex flex-wrap items-center gap-1.5 pr-9 empty:hidden">
                   <UnitStatusBadge status={unit.status} />
+                  <UnitESP esp={unit.esp} />
                 </div>
                 <textarea
                   value={captionText}

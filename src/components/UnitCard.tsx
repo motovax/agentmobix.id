@@ -1,3 +1,4 @@
+import { UnitGrade } from "./UnitESP";
 import { VehiclePhoto } from "./VehiclePhoto";
 import { Link } from "wouter";
 import {
@@ -52,6 +53,7 @@ export function UnitCard({ unit }: { unit: CardUnit }) {
         <div className="mt-0.5 line-clamp-1 text-[13px] font-bold leading-[1.3] text-ink">
           {unit.title}
         </div>
+        <UnitGrade grade={unit.grade} />
         <div className="mt-1.5 flex items-baseline gap-[5px]">
           <div className="-tracking-[0.01em] text-[15px] font-extrabold text-ink">
             Rp {formatJt(unit.price)}

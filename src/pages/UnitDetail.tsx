@@ -1,3 +1,4 @@
+import { UnitESP } from "../components/UnitESP";
 import { DpMinimOffers } from "../components/DpMinimOffers";
 import { VehiclePhoto } from "../components/VehiclePhoto";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -1041,6 +1042,7 @@ export function UnitDetail({ unitSlug }: { unitSlug?: string } = {}) {
         <div className="px-[18px] pt-1">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             <UnitStatusBadge status={unit.status} />
+            <UnitESP esp={unit.esp} />
             <span className="rounded-md bg-field px-1.5 py-0.5 text-[11px] font-medium text-muted">
               Cabang: {titleCase(unit.lokasi || "Mobix")}
             </span>

@@ -1,3 +1,4 @@
+import { UnitGrade } from "./UnitESP";
 import { VehiclePhoto } from "./VehiclePhoto";
 import { Link } from "wouter";
 import {
@@ -47,6 +48,7 @@ export function UnitRow({
           )}
         </div>
         <div className="mt-px text-[14px] font-bold leading-[1.25]">{unit.title}</div>
+        <UnitGrade grade={unit.grade} />
         <div className="mt-1 flex items-baseline gap-[5px]">
           <div className="-tracking-[0.01em] text-[16px] font-extrabold">
             Rp {formatJt(unit.price)}

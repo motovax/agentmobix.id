@@ -52,7 +52,13 @@ export interface ProductFinancing {
 
 export type UnitStockStatus = "UNIT READY" | "BOOKED";
 
+export interface ProductESP {
+  certificate: string;
+  grade: string;
+}
+
 export interface ProductListItem {
+  esp?: ProductESP;
   status?: UnitStockStatus;
   id: string;
   nama: string;
@@ -95,6 +101,7 @@ export interface VideoItem {
 }
 
 export interface ProductDetail {
+  esp?: ProductESP;
   status?: UnitStockStatus;
   id: string;
   nama: string;
@@ -826,6 +833,7 @@ export function prettyTransmisi(t: string): string {
 
 /** Minimal view model consumed by the card components. */
 export interface CardUnit {
+  grade?: string;
   id: string;
   slug: string;
   title: string;
@@ -852,6 +860,7 @@ export function toCardUnit(item: ProductListItem): CardUnit {
     id: item.id,
     slug: item.slug,
     title: item.nama,
+    grade: item.esp?.grade,
     branch: titleCase(item.cabang || "Mobix"),
     posisi: titleCase(item.posisi || item.cabang || "Mobix"),
     plateNo: item.plate_no || "",
